@@ -102,6 +102,12 @@ jobs:
             cp -a /tmp/custom-guard/sync-upstream.yml .github/workflows/sync-upstream.yml
           fi
 
+      # ── 12123 独立分片插件同样不需要；每次合并上游后都移除 ────────────
+      # HEAD 上该文件已不存在，上游合并会把它带回，这里删除后与 HEAD 一致，
+      # 不会产生多余提交；若用户从未订阅该分片，此步也不影响聚合订阅版。
+      - name: 移除 12123 独立分片
+        run: rm -f Loon/plugin/split/part1/12123.lpx
+
       # ── 用最新上游规则重新生成定制版（custom/loon/ 为唯一对外订阅路径）──
       - name: 重新生成定制插件
         run: python custom/prune_ads.py
@@ -142,6 +148,8 @@ jobs:
                   custom/loon/blockAds.plugin \
                   custom/loon/blockAdsV2.plugin \
                   custom/loon/rejectAd.list
+          # 用 -A 才能把「已删除的分片」也纳入暂存（普通 git add 会因路径不存在报错）
+          git add -A -- Loon/plugin/split/part1/12123.lpx
           CHANGED=$(git diff --cached --name-only)
           if [ -n "$CHANGED" ]; then
             case "$CHANGED" in
