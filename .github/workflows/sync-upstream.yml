@@ -148,8 +148,11 @@ jobs:
                   custom/loon/blockAds.plugin \
                   custom/loon/blockAdsV2.plugin \
                   custom/loon/rejectAd.list
-          # 用 -A 才能把「已删除的分片」也纳入暂存（普通 git add 会因路径不存在报错）
-          git add -A -- Loon/plugin/split/part1/12123.lpx
+          # 只有文件在索引里（上游本次合并把它带回）时才暂存删除；
+          # 若 HEAD/工作区都没有它，git add -A 会因 pathspec 不匹配返回 128。
+          if git ls-files --error-unmatch Loon/plugin/split/part1/12123.lpx >/dev/null 2>&1; then
+            git add -A -- Loon/plugin/split/part1/12123.lpx
+          fi
           CHANGED=$(git diff --cached --name-only)
           if [ -n "$CHANGED" ]; then
             case "$CHANGED" in
